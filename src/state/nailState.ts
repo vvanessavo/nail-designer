@@ -1,25 +1,32 @@
 // The app's state: what every nail looks like, the skin tone, and which nails are selected.
 // Keep these types in sync with the data model in PRD.md.
 
-export type Finish = 'shiny' | 'matte' | 'satin' | 'velvet' | 'sugar'
-export type FrenchTipStyle = 'classic' | 'deep' | 'micro' | 'v' | 'side' | 'double' | 'reverse'
-export type BaseEffect =
-  | 'plain'
-  | 'ombre'
-  | 'chrome'
-  | 'pearl'
-  | 'glitter'
+// Each list of choices is written once as a list, and its type is made from the list, so the
+// app can also check at run time that a value is one of them (see `upgrade` in storage.ts).
+export const FINISHES = ['shiny', 'matte', 'satin', 'velvet', 'sugar'] as const
+export type Finish = (typeof FINISHES)[number]
+export const FRENCH_TIP_STYLES = ['classic', 'deep', 'micro', 'v', 'side', 'double', 'reverse'] as const
+export type FrenchTipStyle = (typeof FRENCH_TIP_STYLES)[number]
+export const BASE_EFFECTS = [
+  'plain',
+  'ombre',
+  'chrome',
+  'pearl',
+  'glitter',
   // Patterns: the polish colour is the background, effectColor the pattern
-  | 'marble'
-  | 'tortoise'
-  | 'leopard'
-  | 'checker'
-  | 'floral'
+  'marble',
+  'tortoise',
+  'leopard',
+  'checker',
+  'floral',
   // Trending effects
-  | 'cat-eye' // a shimmering band, like magnetic cat-eye polish
-  | 'aura' // a soft glow in the middle of the nail
-  | 'jelly' // see-through polish, the natural nail showing through
-export type NailShape = 'round' | 'square' | 'almond' | 'coffin' | 'stiletto' | 'squoval' | 'natural'
+  'cat-eye', // a shimmering band, like magnetic cat-eye polish
+  'aura', // a soft glow in the middle of the nail
+  'jelly', // see-through polish, the natural nail showing through
+] as const
+export type BaseEffect = (typeof BASE_EFFECTS)[number]
+export const NAIL_SHAPES = ['round', 'square', 'almond', 'coffin', 'stiletto', 'squoval', 'natural'] as const
+export type NailShape = (typeof NAIL_SHAPES)[number]
 
 export type Sticker = {
   id: string
@@ -67,7 +74,8 @@ export type Sticker = {
   font?: TextFont // only for type 'text'
 }
 
-export type TextFont = 'script' | 'bold'
+export const TEXT_FONT_NAMES = ['script', 'bold'] as const
+export type TextFont = (typeof TEXT_FONT_NAMES)[number]
 
 // The colours a pattern or trending effect starts in (polish, effect) when it's picked.
 export const EFFECT_START_COLORS: Partial<Record<BaseEffect, { base: string; effect: string }>> = {
@@ -103,7 +111,8 @@ export type Stroke = {
 // The pens in the Draw tab. Fine liner: an even line. Fountain pen: thick or thin depending
 // on direction, like a slanted calligraphy nib. Brush: full at the start, tapering to a point.
 // Dotting tool: a row of round dots along the line, like a nail artist's dotting tool.
-export type PenType = 'fine' | 'fountain' | 'brush' | 'dots'
+export const PEN_TYPES = ['fine', 'fountain', 'brush', 'dots'] as const
+export type PenType = (typeof PEN_TYPES)[number]
 
 export type Nail = {
   id: number // matches the SVG id: nail-0 ... nail-9
@@ -126,7 +135,8 @@ export type Nail = {
 }
 
 // Shifts every skin tone a little: warm is more golden, cool is more pink, neutral leaves it.
-export type Undertone = 'warm' | 'neutral' | 'cool'
+export const UNDERTONES = ['warm', 'neutral', 'cool'] as const
+export type Undertone = (typeof UNDERTONES)[number]
 
 export type AppState = {
   skinTone: string // hex
