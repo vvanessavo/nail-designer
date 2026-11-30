@@ -28,3 +28,9 @@ export function handColour(skinTone: string, undertone: 'warm' | 'neutral' | 'co
 }
 
 export const darken = (hex: string, amount: number) => mix(hex, '#000000', amount)
+
+// The colour as CSS rgba text, `alpha` (0 to 1) solid: 0 is see-through, 1 is solid.
+export function withAlpha(hex: string, alpha: number): string {
+  const [r, g, b] = toRgb(hex)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
