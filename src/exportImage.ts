@@ -147,8 +147,34 @@ export function exportDesign(
   downloadPicture(picture, fileName)
 }
 
-// Downloads a picture as a PNG: make a temporary link to it and click it.
+// The picture as a PNG file, made straight away (no waiting), so the phone's share menu can
+// still open: phones only allow it right after a tap, with nothing slow in between.
+function pngFile(picture: HTMLCanvasElement, fileName: string): File {
+  const binary = atob(picture.toDataURL('image/png').split(',')[1])
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0))
+  return new File([bytes], fileName, { type: 'image/png' })
+}
+
+// Saves a picture as a PNG. On a phone or tablet it opens the share menu, which has "Save
+// Image" (straight to Photos) as well as Messages, WhatsApp and so on. On a computer, or if
+// the share menu can't take pictures, the PNG is downloaded.
 export function downloadPicture(picture: HTMLCanvasElement, fileName: string) {
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches
+  if (isTouchDevice && typeof navigator.canShare === 'function') {
+    const file = pngFile(picture, fileName)
+    if (navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).catch((error: unknown) => {
+        // Closing the menu without choosing anything is fine; anything else falls back to a download.
+        if (!(error instanceof DOMException && error.name === 'AbortError')) startDownload(picture, fileName)
+      })
+      return
+    }
+  }
+  startDownload(picture, fileName)
+}
+
+// Downloads a picture as a PNG: make a temporary link to it and click it.
+function startDownload(picture: HTMLCanvasElement, fileName: string) {
   picture.toBlob((blob) => {
     if (!blob) return
     const url = URL.createObjectURL(blob)
